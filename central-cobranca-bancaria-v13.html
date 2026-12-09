@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Central de Cobrança Bancária</title>
+<meta name="theme-color" content="#087f8c">
+<meta name="description" content="Organizador de tarefas e retornos de acompanhamento.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Controle de Contatos">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f8;color:#18202a}
+header{background:#17324d;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:21px}header small{opacity:.8}.wrap{max-width:760px;margin:auto;padding:12px}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}.primary{background:#1677ff;color:white}.secondary{background:#e7edf4;color:#17324d}.danger{background:#d93025;color:#fff}
+.search{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:12px;font-size:16px}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}.chip{white-space:nowrap;border:0;border-radius:20px;padding:8px 12px;font-weight:700}
+.chip.red{background:#ffd9d6}.chip.yellow{background:#fff0b8}.chip.blue{background:#dbeaff}.chip.green{background:#d9f5df}
+.card{background:#fff;border-left:7px solid #9aa7b5;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 7px #0000000b}
+.card.red{border-color:#d93025}.card.yellow{border-color:#e4a900}.card.blue{border-color:#1677ff}.card.green{border-color:#1b9a4a}.card.black{border-color:#555}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.name{font-size:18px;font-weight:800}
+.badge{padding:5px 9px;border-radius:15px;font-size:12px;font-weight:800}.badge.red{background:#ffe1de;color:#9d2018}.badge.yellow{background:#fff3c4;color:#795b00}.badge.blue{background:#e2edff;color:#1558a5}.badge.green{background:#dcf6e4;color:#18733b}.badge.black{background:#eee;color:#444}
+.date{font-weight:800;margin:8px 0;color:#17324d}.muted{color:#5f6d7b;font-size:14px}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions .btn{flex:1;min-width:100px}
+.empty{text-align:center;padding:40px 15px;color:#667}.modal{display:none;position:fixed;inset:0;background:#0007;z-index:20;padding:12px;overflow:auto}.modal.show{display:block}#modal{z-index:20}#historyModal{z-index:30}#operationModal{z-index:1000}
+.sheet{background:#fff;max-width:700px;margin:20px auto;border-radius:18px;padding:16px}.sheet h2{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:10px}.field.full{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:10px;font-size:16px;background:#fff}
+.field textarea{min-height:90px;resize:vertical}.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions .btn{flex:1}
+.section{font-weight:900;margin:18px 0 6px;color:#17324d}.backup{display:flex;gap:7px;margin:12px 0}.backup .btn{flex:1}
+.hint{font-size:12px;color:#667;margin-top:5px}.code{font-weight:900;color:#17324d;letter-spacing:.3px}
+.operation-items{display:flex;flex-direction:column;gap:8px}.operation-row{display:flex;gap:8px;align-items:center;background:#f8fafc;border:1px solid #d9e0e7;border-radius:10px;padding:8px}
+.operation-row select{flex:1;min-width:0;padding:10px;border:1px solid #cbd5df;border-radius:8px;font-size:15px;background:#fff}
+.operation-row .btn{padding:10px}
+
+
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 20px}
+.module-tile{border:0;border-radius:15px;background:#fff;padding:18px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 7px #0000000b;color:#17324d;min-height:120px}
+.module-tile span{font-size:27px}.module-tile strong{font-size:17px}.module-tile small{font-size:12px;color:#5f6d7b}.module-wide{grid-column:1/-1;min-height:95px}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 18px}
+.stat{border:0;border-radius:12px;padding:12px 5px;display:flex;flex-direction:column;gap:4px;align-items:center;color:#17324d;min-width:0}
+.stat strong{font-size:23px}.stat span{font-size:11px;font-weight:800}
+.stat-red{background:#ffd9d6}.stat-yellow{background:#fff0b8}.stat-blue{background:#dbeaff}.stat-purple{background:#e9defb}.stat-green{background:#d9f5df}
+.module-heading{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.module-heading h2{margin:0;color:#17324d;font-size:20px}
+.tab-row{display:flex;gap:8px;margin:10px 0}.tab{border:0;border-radius:20px;padding:10px 14px;background:#e7edf4;color:#17324d;font-weight:800}.tab.active{background:#17324d;color:#fff}
+.message-card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 7px #0000000b}
+.message-card h3{margin:0 0 8px;color:#17324d;font-size:16px}.message-text{white-space:pre-wrap;line-height:1.5;font-size:14px}.message-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.message-actions .btn{flex:1}
+.library-layout{display:grid;grid-template-columns: minmax(145px, .75fr) 2fr;gap:10px;margin-top:12px;align-items:start}
+.library-nav{display:flex;flex-direction:column;gap:6px}.library-nav button{border:0;border-radius:10px;padding:10px;text-align:left;background:#e7edf4;color:#17324d;font-weight:700}
+.library-nav button.active{background:#17324d;color:white}
+.library-reader{background:#fff;border-radius:14px;padding:14px;min-height:250px;box-shadow:0 2px 7px #0000000b}
+.reader-tools{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
+.reader-tools .btn{padding:7px 12px}
+.library-reader h3{color:#17324d}.library-reader h4{color:#24516f;margin:18px 0 6px}.library-reader p,.library-reader li{line-height:1.65}.library-reader ul,.library-reader ol{padding-left:22px}.library-reader li{margin:5px 0}
+.search-result{background:#fff;border-radius:10px;padding:12px;margin:8px 0}
+.search-result button{border:0;background:none;color:#1677ff;font-weight:800;text-align:left;padding:0}
+[hidden]{display:none!important}
+@media(max-width:560px){.stats-grid{grid-template-columns:repeat(3,1fr)}.library-layout{grid-template-columns:1fr}.library-nav{display:grid;grid-template-columns:1fr 1fr}.module-grid{grid-template-columns:1fr 1fr}}
+
+@media(max-width:560px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar{grid-template-columns:1fr auto}.toolbar .wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Central de Cobrança Bancária</h1><small>Contatos • Mensagens • Conhecimento</small></div></header>
+<main class="wrap">
+  <section id="dashboardModule">
+    <div class="section">Central de Cobrança Bancária</div>
+    <div class="module-grid">
+      <button class="module-tile" onclick="showModule('contacts')"><span>👥</span><strong>Contatos</strong><small>Acompanhamentos e histórico</small></button>
+      <button class="module-tile" onclick="showModule('messages')"><span>💬</span><strong>Mensagens</strong><small>Scripts e WhatsApp</small></button>
+      <button class="module-tile module-wide" onclick="showModule('library')"><span>📚</span><strong>Biblioteca de Conhecimento</strong><small>Manuais, negociação e consulta por assunto</small></button>
+    </div>
+    <div class="section">Resumo dos acompanhamentos</div>
+    <div class="stats-grid">
+      <button class="stat stat-red" onclick="openContactFilter('atrasado')"><strong id="dashAtrasados">0</strong><span>Atrasados</span></button>
+      <button class="stat stat-yellow" onclick="openContactFilter('hoje')"><strong id="dashHoje">0</strong><span>Para hoje</span></button>
+      <button class="stat stat-blue" onclick="openContactFilter('proximo')"><strong id="dashProximos">0</strong><span>Próximos</span></button>
+      <button class="stat stat-purple" onclick="openContactFilter('andamento')"><strong id="dashAndamento">0</strong><span>Em andamento</span></button>
+      <button class="stat stat-green" onclick="openContactFilter('concluido')"><strong id="dashConcluidos">0</strong><span>Concluídos</span></button>
+    </div>
+  </section>
+
+  <section id="contactsModule" hidden>
+  <div class="module-heading"><button class="btn secondary" onclick="showModule('dashboard')">← Início</button><h2>Contatos</h2></div>
+  <div class="toolbar">
+    <input id="search" class="search wide" placeholder="🔎 Buscar pelo nome, código ou situação" oninput="render()">
+    <button class="btn primary" onclick="openForm()">＋ Novo</button>
+    <button class="btn secondary wide" onclick="openOperationManager()">⚙ Operações</button>
+  </div>
+  <div class="filters">
+    <button class="chip red" onclick="setFilter('atrasado')">🔴 Atrasados <span id="cA">0</span></button>
+    <button class="chip yellow" onclick="setFilter('hoje')">🟡 Hoje <span id="cH">0</span></button>
+    <button class="chip blue" onclick="setFilter('proximo')">🔵 Próximos <span id="cP">0</span></button>
+    <button class="chip green" onclick="setFilter('concluido')">🟢 Concluídos <span id="cC">0</span></button>
+    <button class="chip" onclick="setFilter('todos')">Todos</button>
+  </div>
+  <div id="list"></div>
+  <div class="section">Dados</div>
+  <div class="backup">
+    <button class="btn secondary" onclick="exportData()">💾 Exportar backup</button>
+    <button class="btn secondary" onclick="document.getElementById('file').click()">📥 Importar</button>
+    <input id="file" type="file" accept="application/json" hidden onchange="importData(event)">
+  </div>
+  <p class="hint">Use somente informações cujo armazenamento esteja autorizado pelo BB. Não registre CPF, MCI, agência/conta, saldos, valores de dívida, números de contratos ou dados sigilosos. Cadastre apenas categorias genéricas de operações, se permitido.</p>
+  </section>
+
+  <section id="messagesModule" hidden>
+    <div class="module-heading"><button class="btn secondary" onclick="showModule('dashboard')">← Início</button><h2>Central de Mensagens</h2></div>
+    <div class="tab-row">
+      <button id="tabReady" class="tab active" onclick="switchMessageTab('ready')">Modelos prontos</button>
+      <button id="tabMine" class="tab" onclick="switchMessageTab('mine')">Minhas mensagens</button>
+    </div>
+    <div id="readyMessages"></div>
+    <div id="myMessages" hidden>
+      <button class="btn primary" onclick="openMessageEditor()">＋ Criar mensagem</button>
+      <div id="myMessageList"></div>
+    </div>
+    <p class="hint">Revise cada texto antes de enviar. Utilize somente informações e condições autorizadas pelo Banco do Brasil. Os modelos são referências editáveis, não substituem os procedimentos oficiais.</p>
+  </section>
+
+  <section id="libraryModule" hidden>
+    <div class="module-heading"><button class="btn secondary" onclick="showModule('dashboard')">← Início</button><h2>Biblioteca de Conhecimento</h2></div>
+    <input id="librarySearch" class="search" placeholder="🔎 Pesquisar nos materiais..." oninput="searchLibrary()">
+    <div id="librarySearchResults"></div>
+    <div class="library-layout">
+      <nav id="libraryNav" class="library-nav"></nav>
+      <article class="library-reader">
+        <div class="reader-tools">
+          <button class="btn secondary" onclick="changeFont(-1)">A−</button>
+          <button class="btn secondary" onclick="changeFont(1)">A+</button>
+        </div>
+        <div id="libraryContent"></div>
+      </article>
+    </div>
+    <div class="field">
+      <label>Minhas anotações de estudo</label>
+      <textarea id="libraryNotes" placeholder="Anotações gerais de estudo, sem dados de clientes ou operações..." oninput="saveLibraryNotes()"></textarea>
+      <div class="hint">As anotações ficam salvas neste dispositivo.</div>
+    </div>
+    <p class="hint">Manual Profissional: edição ampliada desenvolvida a partir da estrutura V1.0. Manual de Inadimplência: conteúdo e scripts do documento enviado, com explicações complementares identificadas como material de estudo.</p>
+  </section>
+
+</main>
+
+<div id="messageModal" class="modal"><div class="sheet">
+  <h2 id="messageEditorTitle">Nova mensagem</h2>
+  <div class="field"><label>Nome do modelo</label><input id="messageName" maxlength="100" placeholder="Ex.: Retorno após proposta"></div>
+  <div class="field"><label>Texto da mensagem</label><textarea id="messageText" style="min-height:180px" placeholder="Escreva sua mensagem..."></textarea></div>
+  <div class="hint">Você pode usar marcadores como [NOME], [OPERAÇÕES] e [DATA] e preenchê-los antes de enviar.</div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeMessageEditor()">Cancelar</button><button class="btn primary" onclick="saveMessage()">Salvar mensagem</button></div>
+</div></div>
+
+<div id="historyModal" class="modal"><div class="sheet">
+  <h2 id="historyTitle">Histórico do acompanhamento</h2><div id="historyBody"></div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeHistory()">Fechar</button></div>
+</div></div>
+
+<div id="modal" class="modal"><div class="sheet">
+  <h2 id="formTitle">Novo acompanhamento</h2>
+  <form id="form" onsubmit="saveContact(event)">
+    <input id="id" type="hidden">
+    <div class="grid">
+      <div class="field"><label>Código do acompanhamento</label><input id="codigo" readonly><div class="hint">Gerado automaticamente pelo aplicativo.</div></div>
+      <div class="field"><label>Nome do cliente</label><input id="nome" type="text" maxlength="100" placeholder="Nome para identificação" required></div>
+      <div class="field"><label>Data do registro</label><input id="data" type="date" required></div>
+      <div class="field"><label>Próxima ação / retorno</label><input id="novoContato" type="datetime-local"></div>
+      <div class="field"><label>Estágio</label><select id="estagio"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="1-2">1-2</option><option value="1-3">1-3</option><option value="2-3">2-3</option><option value="1-2-3">1-2-3</option></select></div>
+      <div class="field full"><label>Operações</label>
+        <div id="operationItems" class="operation-items"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn secondary" onclick="addOperationRow()">＋ Adicionar operação</button>
+          <button type="button" class="btn secondary" onclick="openOperationManager()">⚙ Cadastrar operação</button>
+        </div>
+        <div class="hint">Você pode vincular uma ou mais categorias de operação ao acompanhamento.</div>
+      </div>
+      <div class="field full"><label>Situação do acompanhamento</label><select id="status" required></select></div>
+      <div class="field full"><label>Anotações gerais (sem dados de clientes ou operações)</label><textarea id="observacoes" placeholder="Ex.: revisar tarefa no sistema oficial; realizar novo acompanhamento..."></textarea></div>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeForm()">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>
+  </form>
+</div></div>
+
+<div id="operationModal" class="modal"><div class="sheet">
+  <h2>Operações</h2>
+  <div class="field"><label>Nova operação</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="newOperation" type="text" maxlength="80" placeholder="Digite a categoria da operação" style="flex:1;min-width:180px">
+    <button type="button" class="btn primary" onclick="saveOperation()">Adicionar</button>
+  </div></div>
+  <div class="section">Operações cadastradas</div><div id="operationList"></div>
+  <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeOperationManager()">Fechar</button></div>
+</div></div>
+
+<script>
+const KEY='controle_cobranca_tarefas_v1';
+const statuses=[
+ ['sem_resposta','Sem resposta'],
+ ['promessa_pagamento','Promessa de pagamento'],
+ ['dificuldade_pessoal','Dificuldade pessoal informada (sem detalhes)'],
+ ['desempregado','Cliente desempregado'],
+ ['renegociado_rao','Renegociado (RAO)'],
+ ['em_negociacao','Em negociação'],
+ ['analise_simulacao','Analisando simulação enviada'],
+ ['notificacao_extrajudicial','Enviada Notificação Extrajudicial'],
+ ['pagamento_vista','Pagamento à vista']
+];
+let contacts=JSON.parse(localStorage.getItem(KEY)||'[]');
+const OKEY='controle_cobranca_operacoes_v1';
+let operations=JSON.parse(localStorage.getItem(OKEY)||'[]');
+let filter='todos';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10)};
+const statusLabel=s=>(statuses.find(x=>x[0]===s)||['',s||'Sem situação'])[1];
+function escapeHtml(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function saveAll(){localStorage.setItem(KEY,JSON.stringify(contacts));localStorage.setItem(OKEY,JSON.stringify(operations))}
+function nextCode(){
+ let max=0;
+ contacts.forEach(c=>{const m=String(c.codigo||'').match(/^COB-(\d+)$/);if(m)max=Math.max(max,Number(m[1]))});
+ return 'COB-'+String(max+1).padStart(4,'0');
+}
+function operationRowHTML(selected=''){
+ const opts='<option value="">Selecione uma operação...</option>'+operations.map(op=>`<option value="${escapeHtml(op)}" ${op===selected?'selected':''}>${escapeHtml(op)}</option>`).join('');
+ return `<div class="operation-row"><select class="operation-select">${opts}</select><button type="button" class="btn secondary" onclick="removeOperationRow(this)">✕</button></div>`;
+}
+function addOperationRow(selected=''){$('operationItems').insertAdjacentHTML('beforeend',operationRowHTML(selected))}
+function removeOperationRow(btn){btn.closest('.operation-row').remove()}
+function getSelectedOperations(){return [...document.querySelectorAll('.operation-select')].map(el=>el.value).filter(Boolean)}
+function renderOperationManager(){
+ $('operationList').innerHTML=operations.length?operations.map((op,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #edf0f3"><span>${escapeHtml(op)}</span><button type="button" class="btn danger" onclick="deleteOperation(${i})">Excluir</button></div>`).join(''):'<div class="empty">Nenhuma operação cadastrada.</div>';
+}
+function openOperationManager(){renderOperationManager();$('operationModal').classList.add('show');$('newOperation').value='';setTimeout(()=>$('newOperation').focus(),50)}
+function closeOperationManager(){$('operationModal').classList.remove('show')}
+function saveOperation(){
+ const op=$('newOperation').value.trim();
+ if(!op){alert('Digite o nome da operação.');return}
+ if(operations.some(x=>x.toLocaleLowerCase('pt-BR')===op.toLocaleLowerCase('pt-BR'))){alert('Esta operação já está cadastrada.');return}
+ operations.push(op);operations.sort((a,b)=>a.localeCompare(b,'pt-BR'));saveAll();renderOperationManager();
+ document.querySelectorAll('.operation-select').forEach(sel=>{const current=sel.value;sel.innerHTML='<option value="">Selecione uma operação...</option>'+operations.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');sel.value=current});
+ $('newOperation').value='';$('newOperation').focus();
+}
+function deleteOperation(i){
+ if(i<0||i>=operations.length)return;
+ const op=operations[i];
+ if(contacts.some(c=>(c.operacoes||[]).includes(op))){alert('Esta operação está vinculada a um acompanhamento. Remova o vínculo antes de excluí-la.');return}
+ if(!confirm(`Excluir a operação "${op}"?`))return;
+ operations.splice(i,1);saveAll();renderOperationManager();
+}
+function setup(){ $('data').value=today(); $('status').innerHTML=statuses.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join(''); render(); }
+function classify(c){
+ if(c.status==='concluido'||c.status==='pagamento_vista'||c.status==='renegociado_rao')return'concluido';
+ if(!c.novoContato)return'proximo';
+ const ds=c.novoContato.slice(0,10),td=today();
+ if(ds<td)return'atrasado';if(ds===td)return'hoje';return'proximo';
+}
+function timeText(v){if(!v)return'Não definido';const d=new Date(v);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function openForm(c){
+ $('modal').classList.add('show');$('formTitle').textContent=c?'Editar acompanhamento':'Novo acompanhamento';
+ $('id').value=c?.id||'';$('codigo').value=c?.codigo||nextCode();$('nome').value=c?.nome||'';$('data').value=c?.data||today();
+ $('novoContato').value=c?.novoContato||'';$('estagio').value=(c?.estagio==='varios'?'1-2-3':(c?.estagio||c?.prioridade||'1'));
+ $('status').value=c?.status||'sem_resposta';
+ $('observacoes').value=c?.observacoes||'';
+ $('operationItems').innerHTML='';
+ const selectedOps=Array.isArray(c?.operacoes)?c.operacoes:(c?.operacao?[c.operacao]:[]);
+ if(selectedOps.length)selectedOps.forEach(op=>addOperationRow(op));else addOperationRow();
+}
+function closeForm(){$('modal').classList.remove('show')}
+function saveContact(e){
+ e.preventDefault();
+ const c={id:$('id').value||crypto.randomUUID(),codigo:$('codigo').value||nextCode(),nome:$('nome').value.trim(),data:$('data').value,
+ novoContato:$('novoContato').value,estagio:$('estagio').value,status:$('status').value,
+ operacoes:getSelectedOperations(),observacoes:$('observacoes').value.trim()};
+ const i=contacts.findIndex(x=>x.id===c.id);
+ if(i>=0){
+  const old=contacts[i];
+  const history=Array.isArray(old.historico)?old.historico:[];
+  history.push({data:new Date().toISOString(),tipo:'Atualização',status:old.status,observacoes:old.observacoes,novoContato:old.novoContato,operacoes:old.operacoes||[]});
+  c.historico=history;
+  contacts[i]=c;
+ }
+ else{
+  c.historico=[{data:new Date().toISOString(),tipo:(contacts.some(x=>x.codigo===c.codigo)?'Novo contato':'Cadastro inicial'),status:c.status,observacoes:c.observacoes,novoContato:c.novoContato,operacoes:c.operacoes||[]}];
+  contacts.push(c);
+ }
+ saveAll();closeForm();render();
+}
+function setFilter(f){filter=f;render()}
+function render(){
+ const q=$('search').value.toLowerCase().trim();
+ const counts={atrasado:0,hoje:0,proximo:0,concluido:0};
+ contacts.forEach(c=>counts[classify(c)]++);
+ $('cA').textContent=counts.atrasado;$('cH').textContent=counts.hoje;$('cP').textContent=counts.proximo;$('cC').textContent=counts.concluido;
+  $('dashAtrasados').textContent=counts.atrasado;$('dashHoje').textContent=counts.hoje;$('dashProximos').textContent=counts.proximo;$('dashConcluidos').textContent=counts.concluido;$('dashAndamento').textContent=contacts.filter(c=>!['concluido','pagamento_vista','renegociado_rao'].includes(c.status)).length;
+ let arr=contacts.filter(c=>{const cls=classify(c);const txt=(c.nome+' '+c.codigo+' '+(c.operacoes||[]).join(' ')+' '+(c.estagio||c.prioridade||'')+' '+statusLabel(c.status)+' '+(c.resultado||'')+' '+(c.observacoes||'')).toLowerCase();return(filter==='todos'||cls===filter)&&(!q||txt.includes(q))});
+ arr.sort((a,b)=>{const rank={atrasado:0,hoje:1,proximo:2,concluido:3};const ca=classify(a),cb=classify(b);if(rank[ca]!==rank[cb])return rank[ca]-rank[cb];return(a.novoContato||'9999').localeCompare(b.novoContato||'9999')});
+ $('list').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">Nenhum acompanhamento encontrado.</div>';
+}
+function card(c){
+ const cls=classify(c),label={atrasado:'AÇÃO ATRASADA',hoje:'AÇÃO PARA HOJE',proximo:'PRÓXIMA AÇÃO',concluido:'CONCLUÍDO'}[cls];
+ const color=cls==='atrasado'?'red':cls==='hoje'?'yellow':cls==='proximo'?'blue':'green';
+ return `<div class="card ${color}"><div class="top"><div><div class="name">${escapeHtml(c.nome||'Cliente sem nome')}</div><div class="muted">${escapeHtml(c.codigo)} • ${escapeHtml(statusLabel(c.status))}</div></div><span class="badge ${color}">${label}</span></div>
+ <div class="date">📅 ${timeText(c.novoContato)}</div>
+ <div class="muted">Estágio: <strong>${escapeHtml(c.estagio==='varios'?'1-2-3':(c.estagio||c.prioridade||'1'))}</strong></div>
+ ${(c.operacoes||[]).length?`<div class="muted" style="margin-top:6px">Operações: <strong>${c.operacoes.map(escapeHtml).join(' • ')}</strong></div>`:''}
+ ${c.observacoes?`<div class="muted" style="margin-top:7px">📝 ${escapeHtml(c.observacoes)}</div>`:''}
+ <div class="actions"><button class="btn secondary" onclick="openHistory('${c.id}')">📜 Histórico</button><button class="btn secondary" onclick="deleteContact('${c.id}')">🗑️ Excluir</button><button class="btn secondary" onclick="editContact('${c.id}')">✏️ Editar</button><button class="btn primary" onclick="newFollowup('${c.id}')">📅 Novo contato</button></div></div>`;
+}
+function editContact(id){const c=contacts.find(x=>x.id===id);if(c)openForm(c)}
+function newFollowup(id){
+ const c=contacts.find(x=>x.id===id);
+ if(!c)return;
+ // Novo acompanhamento do mesmo cliente: preserva nome e código COB.
+ const followup={...c};
+ followup.id='';
+ followup.codigo=c.codigo;
+ followup.data=today();
+ followup.novoContato='';
+ followup.status='sem_resposta';
+ followup.resultado='';
+ followup.observacoes='';
+ followup.historico=[];
+ openForm(followup);
+ $('formTitle').textContent='Novo contato — '+(c.nome||c.codigo);
+}
+function deleteContact(id){const c=contacts.find(x=>x.id===id);if(!c)return;if(!confirm(`Excluir o acompanhamento ${c.codigo}?`))return;contacts=contacts.filter(x=>x.id!==id);saveAll();render()}
+function openHistory(id){
+ const c=contacts.find(x=>x.id===id);if(!c)return;
+ $('historyTitle').textContent='Histórico — '+(c.nome?c.nome+' • ':'')+c.codigo;
+ // Reúne os eventos de todos os acompanhamentos que compartilham o código do cliente.
+ const related=contacts.filter(x=>x.codigo===c.codigo);
+ const events=[];
+ related.forEach(record=>{
+  (Array.isArray(record.historico)?record.historico:[]).forEach(h=>{
+   events.push({...h,_fallbackName:record.nome});
+  });
+  if(!(Array.isArray(record.historico)&&record.historico.length)){
+   events.push({data:record.data||new Date().toISOString(),tipo:'Registro',status:record.status,novoContato:record.novoContato,operacoes:record.operacoes||[],observacoes:record.observacoes,_fallbackName:record.nome});
+  }
+ });
+ events.sort((a,b)=>new Date(b.data||0)-new Date(a.data||0));
+ $('historyBody').innerHTML=events.length?events.map(h=>`<div class="card"><strong>${escapeHtml(h.tipo||'Registro')} — ${escapeHtml(new Date(h.data).toLocaleString('pt-BR'))}</strong><div class="muted">${escapeHtml(statusLabel(h.status))} • ${escapeHtml(timeText(h.novoContato))}</div>${(h.operacoes||[]).length?`<div class="muted">Operações: ${h.operacoes.map(escapeHtml).join(' • ')}</div>`:''}${h.observacoes?`<div class="muted">Anotações: ${escapeHtml(h.observacoes)}</div>`:''}</div>`).join(''):'<div class="empty">Nenhum contato registrado.</div>';
+ $('historyModal').classList.add('show');
+}
+function closeHistory(){$('historyModal').classList.remove('show')}
+function exportData(){const blob=new Blob([JSON.stringify({version:4,exportedAt:new Date().toISOString(),contacts,operations,userMessages:JSON.parse(localStorage.getItem('central_cobranca_user_messages_v1')||'[]'),libraryNotes:localStorage.getItem('central_cobranca_library_notes_v1')||''},null,2)],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='controle-cobranca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.contacts))throw Error();if(!confirm('Importar este backup e substituir os registros atuais?'))return;contacts=d.contacts.map(c=>({...c,codigo:c.codigo||nextCode(),historico:Array.isArray(c.historico)?c.historico:[],operacoes:Array.isArray(c.operacoes)?c.operacoes:[]}));operations=Array.isArray(d.operations)?d.operations:operations;if(Array.isArray(d.userMessages))localStorage.setItem('central_cobranca_user_messages_v1',JSON.stringify(d.userMessages));if(typeof d.libraryNotes==='string')localStorage.setItem('central_cobranca_library_notes_v1',d.libraryNotes);saveAll();render();renderUserMessages();$('libraryNotes').value=localStorage.getItem('central_cobranca_library_notes_v1')||'';alert('Backup importado com sucesso.')}catch(err){alert('Arquivo de backup inválido.')}finally{e.target.value=''}};r.readAsText(f)}
+
+// Navegação entre módulos
+let currentModule='dashboard';
+function showModule(name){
+  currentModule=name;
+  ['dashboard','contacts','messages','library'].forEach(m=>$(m+'Module').hidden=(m!==name));
+  if(name==='contacts')render();
+  if(name==='messages'){renderReadyMessages();renderUserMessages();}
+  if(name==='library'){initLibrary();}
+  window.scrollTo(0,0);
+}
+function openContactFilter(f){filter=f;showModule('contacts');render();}
+
+// Central de Mensagens: scripts do Manual de Inadimplência enviado pelo usuário.
+const readyMessages=[
+ {name:'Abordagem inicial',text:'Olá, tudo bem? Estou entrando em contato para te ajudar a regularizar um pendente em aberto. Podemos resolver isso de forma simples agora.'},
+ {name:'Visualizou e não respondeu',text:'Oi! Vi que você visualizou a mensagem. Posso te ajudar a resolver isso de forma rápida, sem complicação?'},
+ {name:'Sem dinheiro',text:'Entendo sua situação. Vamos ajustar isso de uma forma que caiba no seu momento. Hoje você consegue assumir ao menos uma parte?'},
+ {name:'Pedido de desconto',text:'Consigo verificar uma condição melhor, mas ela depende de fechamento agora. Quer que eu veja o melhor cenário?'},
+ {name:'Cliente enrolando',text:'Perfeito, mas preciso deixar isso alinhado agora para evitar outras medidas. Podemos definir como prefere resolver?'},
+ {name:'Cliente sumido',text:'Ainda consigo te ajudar a regularizar com uma condição facilitada. Podemos resolver isso hoje?'},
+ {name:'Fechamento',text:'Perfeito! Então fechamos assim: pagamento no dia __ no valor de __. Já vou enviar os dados.'},
+ {name:'Confirmação',text:'Combinado! Fico no aguardo do pagamento na data acertada.'},
+ {name:'Urgência',text:'Ainda consigo te ajudar de forma amigável, mas preciso do seu retorno hoje para evitar avanço da cobrança.'},
+ {name:'Cobrança firme',text:'Precisamos tratar essa pendência com prioridade. Se não houver retorno, o caso pode seguir para outras medidas.'}
+];
+let editingMessageId=null;
+function switchMessageTab(tab){
+  $('readyMessages').hidden=tab!=='ready';$('myMessages').hidden=tab!=='mine';
+  $('tabReady').classList.toggle('active',tab==='ready');$('tabMine').classList.toggle('active',tab==='mine');
+}
+function renderReadyMessages(){
+ $('readyMessages').innerHTML=readyMessages.map((m,i)=>`<div class="message-card"><h3>${escapeHtml(m.name)}</h3><div class="message-text">${escapeHtml(m.text)}</div><div class="message-actions"><button class="btn secondary" onclick="copyMessage(${i},'ready')">📋 Copiar</button></div></div>`).join('');
+}
+function getUserMessages(){try{return JSON.parse(localStorage.getItem('central_cobranca_user_messages_v1')||'[]')}catch(e){return []}}
+function renderUserMessages(){
+ const arr=getUserMessages();
+ $('myMessageList').innerHTML=arr.length?arr.map(m=>`<div class="message-card"><h3>${escapeHtml(m.name)}</h3><div class="message-text">${escapeHtml(m.text)}</div><div class="message-actions"><button class="btn secondary" onclick="copyMessage('${m.id}','mine')">📋 Copiar</button><button class="btn secondary" onclick="editMessage('${m.id}')">✏️ Editar</button><button class="btn danger" onclick="deleteMessage('${m.id}')">🗑️ Excluir</button></div></div>`).join(''):'<div class="empty">Você ainda não criou mensagens.</div>';
+}
+function copyMessage(id,kind){
+ const m=kind==='ready'?readyMessages[Number(id)]:getUserMessages().find(x=>x.id===id);if(!m)return;
+ const text=m.text;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>alert('Mensagem copiada. Agora é só colar no WhatsApp.')).catch(()=>fallbackCopy(text));}
+ else fallbackCopy(text);
+}
+function fallbackCopy(text){
+ const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('Mensagem copiada. Agora é só colar no WhatsApp.')}catch(e){alert('Não foi possível copiar automaticamente. Selecione e copie o texto manualmente.')}t.remove();
+}
+function openMessageEditor(m){
+ editingMessageId=m?.id||null;$('messageEditorTitle').textContent=m?'Editar mensagem':'Nova mensagem';$('messageName').value=m?.name||'';$('messageText').value=m?.text||'';$('messageModal').classList.add('show');
+}
+function closeMessageEditor(){$('messageModal').classList.remove('show')}
+function saveMessage(){
+ const name=$('messageName').value.trim(),text=$('messageText').value.trim();if(!name||!text){alert('Informe o nome e o texto da mensagem.');return}
+ const arr=getUserMessages();if(editingMessageId){const i=arr.findIndex(x=>x.id===editingMessageId);if(i>=0)arr[i]={...arr[i],name,text};}
+ else arr.push({id:crypto.randomUUID(),name,text});
+ localStorage.setItem('central_cobranca_user_messages_v1',JSON.stringify(arr));closeMessageEditor();renderUserMessages();
+}
+function editMessage(id){const m=getUserMessages().find(x=>x.id===id);if(m)openMessageEditor(m)}
+function deleteMessage(id){if(!confirm('Excluir esta mensagem?'))return;localStorage.setItem('central_cobranca_user_messages_v1',JSON.stringify(getUserMessages().filter(x=>x.id!==id)));renderUserMessages()}
+
+// Biblioteca: conteúdo fiel ao material recebido. Onde o arquivo traz apenas resumo, isso fica indicado.
+const libraryDocs=[{"id": "manual", "title": "Manual Profissional de Cobrança Bancária — Edição ampliada", "chapters": [["Apresentação", "Esta edição amplia a estrutura do Manual Profissional de Cobrança Bancária V1.0. O roteiro original indicava os temas dos dez capítulos; os textos explicativos desta edição foram elaborados para desenvolver esses temas em linguagem prática de cobrança bancária. Eles não são apresentados como transcrição literal de um livro ou de capítulos antigos que não estejam disponíveis no arquivo consultado.\n\nO material é destinado a estudo e treinamento. Sua aplicação deve respeitar a legislação vigente, as normas aplicáveis, o Código de Defesa do Consumidor, as políticas da instituição financeira e os procedimentos internos. Em caso de divergência, prevalecem sempre as orientações oficiais do banco."], ["Capítulo 1 – Fundamentos da Cobrança", "### 1.1 O papel da cobrança\nA cobrança é uma atividade de relacionamento e recuperação de crédito. Seu objetivo não deve ser apenas obter uma promessa de pagamento, mas compreender a situação, apresentar caminhos legítimos de regularização e buscar um compromisso que possa ser cumprido. Uma abordagem profissional protege o resultado da instituição e, ao mesmo tempo, preserva a dignidade do cliente.\n\nA cobrança começa antes do primeiro contato: começa na concessão do crédito, na clareza das condições contratadas, na qualidade das informações e na capacidade de acompanhar a operação. Por isso, uma boa atuação considera o histórico permitido, as regras vigentes e o estágio da pendência, sem presumir que todos os atrasos tenham a mesma causa.\n\n### 1.2 Recuperar crédito e preservar relacionamento\nRecuperar crédito e preservar relacionamento não são objetivos opostos. Uma conversa clara, respeitosa e bem conduzida pode ajudar o cliente a compreender a situação e avaliar alternativas disponíveis. O negociador deve evitar julgamentos, ironias, exposição ou linguagem que constranja.\n\nA cordialidade não significa ausência de firmeza. É possível explicar a necessidade de tratar a pendência, solicitar uma resposta e combinar um próximo passo sem ameaças, pressão indevida ou afirmações que não possam ser comprovadas.\n\n### 1.3 Acordos sustentáveis\nUm acordo só é útil quando as condições são compreendidas e existe possibilidade real de cumprimento. Uma promessa feita apenas para encerrar a conversa tende a gerar novo atraso e frustração. Antes de encaminhar uma alternativa, confirme se ela está disponível nos canais oficiais e se o cliente entendeu valor, vencimento, quantidade de parcelas, encargos e consequências aplicáveis.\n\n### 1.4 Princípios de atuação\n- Respeito: tratar o cliente com educação e sem constrangimento.\n- Clareza: explicar fatos, condições e próximos passos em linguagem simples.\n- Precisão: não inventar descontos, prazos, taxas ou consequências.\n- Privacidade: confirmar a identidade e usar canais autorizados antes de tratar informações protegidas.\n- Registro: documentar a interação nos sistemas institucionais, conforme as regras internas.\n- Sustentabilidade: buscar uma solução compatível com as condições efetivamente disponíveis.\n\n### Exemplo prático\nEm vez de escrever “Você precisa pagar imediatamente”, uma abordagem profissional pode ser: “Gostaria de conversar sobre a regularização da pendência e verificar quais alternativas estão disponíveis neste momento. Podemos falar sobre isso?” A mensagem abre espaço para o diagnóstico sem ocultar o objetivo do contato.\n\n### Síntese do capítulo\nCobrança profissional combina objetivo, respeito, informação correta e acompanhamento. O resultado não deve ser medido apenas pela promessa obtida, mas também pela qualidade do diagnóstico, pela clareza da proposta e pela consistência do compromisso."], ["Capítulo 2 – Cobrança Bancária: diagnóstico e negociação financeira", "### 2.1 A cobrança bancária tem contexto próprio\nA cobrança bancária envolve diferentes produtos, condições contratuais, canais e regras operacionais. O negociador precisa compreender o tipo de operação e consultar os sistemas oficiais antes de informar qualquer condição. Uma solução que existe para um produto pode não existir para outro; por isso, não se deve generalizar condições.\n\nO ponto de partida é distinguir duas situações: o cliente não quer pagar ou deseja regularizar, mas não consegue fazê-lo nas condições atuais? Essa distinção não deve ser tratada como julgamento moral. É uma hipótese de trabalho que precisa ser confirmada por perguntas e escuta.\n\n### 2.2 Diagnóstico antes da proposta\nO diagnóstico procura entender o que impede a regularização e qual próximo passo é realista. Perguntas abertas ajudam o cliente a explicar sua situação sem se sentir interrogado.\n\nPerguntas possíveis:\n- “O que dificultou manter os pagamentos em dia?”\n- “Sua dificuldade é temporária ou mudou sua capacidade de pagamento por mais tempo?”\n- “Você já conseguiu avaliar as alternativas disponíveis?”\n- “Qual seria o melhor momento para retomarmos essa conversa?”\n\nAs respostas devem ser consideradas apenas na medida necessária para conduzir a negociação. Não é preciso solicitar detalhes íntimos ou registrar informações pessoais sensíveis que não sejam necessárias nem autorizadas.\n\n### 2.3 Da informação à alternativa\nDepois de ouvir, o negociador deve resumir o que entendeu e confirmar se interpretou corretamente. Em seguida, consulta as possibilidades oficiais e apresenta somente opções efetivamente disponíveis. Sempre que houver mais de uma alternativa, explique as diferenças de forma comparável, sem direcionar o cliente por meio de informação incompleta.\n\n### 2.4 Capacidade de pagamento e compromisso\nA capacidade de pagamento não deve ser presumida a partir da profissão, aparência, idade ou comportamento do cliente. Deve ser discutida com respeito, sem exigir exposição excessiva da vida financeira. A pergunta central é se a condição apresentada cabe no planejamento que o próprio cliente declara poder cumprir.\n\nEvite estimular uma promessa irreal. Se o cliente não puder assumir uma condição, retome o diagnóstico, esclareça o que pode ser consultado e combine um retorno quando houver informação nova.\n\n### 2.5 Sequência prática\n1. Preparar-se e consultar as informações autorizadas nos sistemas oficiais.\n2. Abrir a conversa com identificação e finalidade claras.\n3. Confirmar que está falando com a pessoa correta antes de abordar informações protegidas.\n4. Investigar a causa do atraso por meio de perguntas abertas.\n5. Consultar as alternativas disponíveis para aquela operação.\n6. Explicar condições, custos, prazos e requisitos com transparência.\n7. Confirmar o entendimento e o próximo passo.\n8. Registrar a negociação no ambiente institucional apropriado.\n\n### Exemplo prático\nCliente: “Quero resolver, mas este mês ficou apertado.”\nNegociador: “Entendo. Para não sugerir algo que não funcione para você, posso perguntar se a dificuldade é pontual ou se a sua renda mudou de forma mais duradoura?”\nA pergunta busca informação útil sem pressionar o cliente a revelar detalhes desnecessários.\n\n### Síntese do capítulo\nNegociar bem é diagnosticar antes de propor. A empatia ajuda a compreender; a consulta aos sistemas oficiais garante precisão; e a confirmação do compromisso reduz promessas sem sustentação."], ["Capítulo 3 – Cobrança por Tipo de Operação", "### 3.1 Por que identificar a operação\nCartão de crédito, cheque especial, empréstimo pessoal, crédito consignado e financiamento têm características diferentes. O roteiro de conversa pode compartilhar princípios, mas a explicação de saldo, encargos, vencimentos, garantias, renegociação e elegibilidade depende do produto e das regras vigentes.\n\nEste capítulo apresenta uma estrutura de diagnóstico. Não substitui contratos, telas, manuais internos ou políticas do banco. Antes de informar números ou condições, consulte sempre o canal institucional autorizado.\n\n### 3.2 Cartão de crédito\nO cliente pode ter dificuldade para compreender a composição da fatura, o pagamento mínimo, o parcelamento ou a evolução do saldo. O negociador deve esclarecer apenas informações confirmadas nos sistemas oficiais e verificar se a dúvida é sobre valor, vencimento, encargos ou possibilidade de regularização.\n\nPerguntas de diagnóstico:\n- “A principal dificuldade está no valor da fatura ou na organização dos vencimentos?”\n- “Você conseguiu verificar as opções disponíveis para essa fatura?”\n- “Há alguma informação da cobrança que gostaria que eu esclarecesse?”\n\n### 3.3 Cheque especial\nO uso prolongado do limite pode indicar desequilíbrio entre entradas e saídas da conta. A conversa deve buscar entender se o uso foi pontual ou recorrente e verificar quais alternativas oficiais existem. Não prometa redução de encargos ou migração de modalidade sem confirmação.\n\nPerguntas:\n- “O limite foi utilizado por uma necessidade pontual ou tem sido necessário mês após mês?”\n- “Você já conseguiu reorganizar as entradas previstas para a conta?”\n- “Podemos consultar as alternativas disponíveis para sua situação?”\n\n### 3.4 Empréstimo pessoal\nEm empréstimos, é importante esclarecer a situação das parcelas e verificar se o cliente enfrenta dificuldade temporária ou prolongada. Qualquer simulação deve ser apresentada com o custo total, prazo, valor das parcelas e demais condições aplicáveis, conforme informação oficial.\n\nPerguntas:\n- “A dificuldade está concentrada em uma parcela ou no conjunto dos compromissos?”\n- “O vencimento atual deixou de coincidir com o momento em que você recebe?”\n- “Você gostaria de conhecer as alternativas disponíveis antes de decidir?”\n\n### 3.5 Crédito consignado\nNo consignado, a conversa pode envolver dúvidas sobre desconto, margem, vínculo pagador ou alteração de renda. O negociador deve evitar conclusões sem consultar as informações oficiais e não solicitar documentos ou dados por canal não autorizado.\n\nPerguntas:\n- “A dúvida é sobre o desconto, o valor da parcela ou a situação do contrato?”\n- “Houve alguma alteração recente que possa explicar a dificuldade?”\n- “Posso verificar o procedimento adequado para esclarecer essa situação?”\n\n### 3.6 Financiamentos\nEm financiamentos, podem existir regras específicas relacionadas ao bem, garantias, seguros, vencimentos e procedimentos contratuais. Não antecipe consequências nem ofereça condições sem consultar a área ou o sistema responsável.\n\nPerguntas:\n- “A dificuldade está no vencimento, no valor da prestação ou em uma mudança na sua situação?”\n- “Você recebeu alguma comunicação que gostaria de esclarecer?”\n- “Podemos verificar quais opções formais estão disponíveis?”\n\n### Quadro de atenção\n- Identifique corretamente o produto.\n- Consulte o sistema oficial antes de informar valores.\n- Não misture regras de produtos diferentes.\n- Explique o custo total e as condições relevantes.\n- Encaminhe dúvidas contratuais ou operacionais fora de sua alçada ao canal responsável.\n\n### Síntese do capítulo\nO produto orienta a consulta e a explicação, mas não muda os fundamentos: diagnóstico, precisão, transparência e respeito."], ["Capítulo 4 – Psicologia da Negociação", "### 4.1 A conversa também envolve emoções\nUma situação de inadimplência pode provocar preocupação, vergonha, irritação ou insegurança. O negociador não precisa atuar como terapeuta nem investigar a vida pessoal do cliente. Precisa reconhecer o tom da conversa, manter a própria estabilidade e conduzir o diálogo com respeito.\n\n### 4.2 Escuta ativa\nEscutar ativamente é prestar atenção ao que foi dito, não interromper desnecessariamente e confirmar o entendimento. Repetir brevemente o ponto principal ajuda a evitar interpretações precipitadas.\n\nExemplo: “Pelo que entendi, você deseja regularizar, mas não consegue assumir o valor nas condições atuais. É isso?”\nA confirmação dá ao cliente oportunidade de corrigir a interpretação.\n\n### 4.3 Perguntas abertas\nPerguntas abertas convidam o cliente a explicar, em vez de responder apenas “sim” ou “não”. Elas devem ter propósito e não podem se transformar em interrogatório.\n\nExemplos:\n- “O que seria importante considerar para avançarmos?”\n- “Qual parte da proposta ficou mais difícil?”\n- “Que dúvida ainda impede sua decisão?”\n\n### 4.4 Gestão das emoções\nQuando o cliente se irrita, evite responder no mesmo tom. Diminua o ritmo, reconheça a preocupação sem concordar com informações incorretas e retome o objetivo. Se houver ofensa, ameaça ou impossibilidade de continuar de forma produtiva, siga o procedimento institucional de encerramento ou encaminhamento.\n\nFrases úteis:\n- “Quero compreender sua preocupação para orientar corretamente.”\n- “Vamos por partes, para não deixar nenhuma informação confusa.”\n- “Posso verificar esse ponto antes de lhe dar uma resposta?”\n\n### 4.5 O uso do silêncio\nO silêncio pode permitir que o cliente organize o pensamento depois de uma pergunta ou explicação. Não deve ser usado como intimidação. Em mensagens escritas, isso significa não enviar várias cobranças seguidas sem necessidade; dê espaço razoável para resposta e respeite as regras de contato.\n\n### 4.6 Construção de confiança\nConfiança nasce da coerência entre o que se diz e o que se faz. Admitir que precisa confirmar uma informação é melhor do que improvisar. Se uma condição não estiver disponível, explique com clareza e ofereça apenas o encaminhamento possível.\n\n### 4.7 Encerramento profissional\nAo final, recapitule o que foi esclarecido, o que ficou pendente, quem fará o próximo passo e quando haverá retorno. Não encerre com uma promessa vaga.\n\n### Síntese do capítulo\nA psicologia da negociação não é manipulação. É comunicação consciente: ouvir, perguntar, regular as próprias reações, esclarecer e construir confiança."], ["Capítulo 5 – As 50 Técnicas do Negociador", "### 5.1 Como utilizar as técnicas\nAs técnicas abaixo são ferramentas de comunicação e organização. Não são truques para induzir o cliente a aceitar uma condição. Devem ser usadas com transparência, dentro das alternativas autorizadas e respeitando a decisão do cliente.\n\n### 5.2 Preparação e organização\n1. Prepare-se antes do contato: saiba qual é o objetivo da conversa.\n2. Consulte a fonte oficial: não trabalhe com informação presumida.\n3. Defina um objetivo realista: esclarecimento, diagnóstico, proposta ou retorno.\n4. Organize a sequência: abertura, perguntas, explicação e fechamento.\n5. Conheça seus limites: identifique o que exige encaminhamento.\n6. Registre o próximo passo no sistema institucional.\n7. Evite improvisar números, prazos ou condições.\n8. Revise a mensagem antes de enviá-la.\n9. Escolha o canal permitido e adequado.\n10. Respeite o horário e a frequência de contato definidos pelas regras aplicáveis.\n\n### 5.3 Abertura e comunicação\n11. Identifique-se de forma clara.\n12. Explique o motivo do contato sem expor informação a terceiros.\n13. Use linguagem simples e direta.\n14. Seja cordial sem excesso de intimidade.\n15. Faça uma pergunta de abertura objetiva.\n16. Evite julgamentos sobre a situação do cliente.\n17. Demonstre disponibilidade para esclarecer.\n18. Confirme se o momento é adequado para conversar.\n19. Mantenha mensagens curtas e organizadas.\n20. Adapte o tom ao canal, sem perder a formalidade necessária.\n\n### 5.4 Diagnóstico e escuta\n21. Faça perguntas abertas.\n22. Ouça sem interromper.\n23. Resuma o que compreendeu.\n24. Confirme se interpretou corretamente.\n25. Diferencie dúvida, discordância e impossibilidade de pagamento.\n26. Investigue se a dificuldade é pontual ou recorrente, sem pedir detalhes íntimos.\n27. Identifique o que falta para o cliente decidir.\n28. Não presuma capacidade de pagamento.\n29. Evite transformar perguntas em interrogatório.\n30. Reconheça quando não há informação suficiente para avançar.\n\n### 5.5 Proposta e tratamento de objeções\n31. Consulte as opções antes de apresentar uma proposta.\n32. Apresente somente condições disponíveis.\n33. Explique custo total, prazo e requisitos.\n34. Compare alternativas de forma equilibrada.\n35. Verifique se o cliente compreendeu.\n36. Pergunte qual ponto precisa de esclarecimento.\n37. Trate objeções sem confronto.\n38. Não prometa desconto ou exceção sem autorização.\n39. Dê tempo para avaliação quando cabível.\n40. Respeite a recusa e combine um próximo passo adequado, se houver.\n\n### 5.6 Fechamento e acompanhamento\n41. Recapitule a condição escolhida.\n42. Confirme data e forma de pagamento nos canais oficiais.\n43. Não trate intenção como acordo concluído.\n44. Envie instruções somente por meio autorizado.\n45. Confirme o entendimento do cliente.\n46. Registre o resultado nos sistemas institucionais.\n47. Programe o retorno necessário.\n48. Cumpra o que foi combinado.\n49. Revise os motivos de negociações não concluídas para aprender.\n50. Preserve o respeito em todas as etapas, inclusive quando não houver acordo.\n\n### Síntese do capítulo\nAs 50 técnicas formam um método de trabalho: preparar, comunicar, diagnosticar, apresentar opções, confirmar e acompanhar. A técnica mais importante é não substituir informação verdadeira por pressão."], ["Capítulo 6 – Perfis de Clientes", "### 6.1 Perfis são hipóteses, não rótulos\nO comportamento observado em uma conversa pode ajudar a escolher a abordagem, mas não define a personalidade do cliente. Um mesmo cliente pode apresentar comportamentos diferentes em momentos distintos. Use os perfis como referência operacional, nunca como julgamento.\n\n### 6.2 Cliente desorganizado\nPode demonstrar dificuldade para acompanhar vencimentos, mensagens ou etapas de regularização. A abordagem deve ser objetiva e estruturada: recapitular a situação confirmada, organizar os próximos passos e combinar um retorno claro.\n\nPergunta possível: “Qual seria a melhor forma de organizar os próximos passos para não perdermos o acompanhamento?”\n\n### 6.3 Cliente com dificuldade financeira real\nPode demonstrar vontade de resolver, mas não conseguir assumir as condições atuais. Evite insistir em uma promessa inviável. Faça perguntas respeitosas, consulte as alternativas disponíveis e combine novo contato se não houver opção adequada no momento.\n\n### 6.4 Cliente negociador\nPode comparar condições, solicitar desconto ou pedir tempo para avaliar. Responda com dados confirmados, explique limites e apresente alternativas disponíveis sem criar falsa urgência.\n\n### 6.5 Cliente evitador\nPode adiar respostas ou interromper o diálogo. Mensagens curtas, com finalidade clara e uma pergunta objetiva, podem facilitar a retomada. Respeite as regras de frequência e não transforme ausência de resposta em autorização para insistência excessiva.\n\n### 6.6 Cliente conflitante\nPode demonstrar irritação, contestar informações ou desconfiar da abordagem. Mantenha a calma, não personalize o conflito e separe fatos de percepções. Verifique a informação contestada e encaminhe divergências pelos canais adequados.\n\n### 6.7 Cliente emocionalmente abalado\nPode expressar preocupação ou sofrimento. Demonstre respeito, não investigue detalhes pessoais e não prometa resolver questões fora de sua alçada. Se surgir relato de vulnerabilidade ou necessidade especial, siga as orientações institucionais de atendimento e proteção.\n\n### Matriz de abordagem\n- Desorganizado: simplificar e estruturar.\n- Dificuldade financeira: ouvir e avaliar alternativas reais.\n- Negociador: comparar condições com transparência.\n- Evitador: retomar de forma objetiva e respeitosa.\n- Conflitante: reduzir tensão e verificar fatos.\n- Emocionalmente abalado: acolher sem invadir a privacidade.\n\n### Síntese do capítulo\nObserve a necessidade demonstrada na conversa, não rotule a pessoa. A abordagem deve ser adaptada ao comportamento e às informações confirmadas."], ["Capítulo 7 – Comunicação por Canal", "### 7.1 Escolha do canal\nA comunicação deve respeitar as regras institucionais, a autorização de uso do canal e a proteção das informações. Nem todo conteúdo apropriado para uma conversa autenticada pode ser enviado por mensagem. Antes de tratar dados de contrato, confirme identidade e utilize o ambiente autorizado.\n\n### 7.2 WhatsApp e mensagens escritas\nMensagens devem ser curtas, claras e respeitosas. Identifique-se conforme o padrão autorizado, informe a finalidade de modo discreto e evite expor detalhes da operação na tela de notificações ou a terceiros. Não envie documentos, links, dados ou instruções por canal não autorizado.\n\nBoas práticas:\n- Uma finalidade por mensagem.\n- Linguagem simples, sem abreviações ambíguas.\n- Não usar ameaças, ironias ou constrangimento.\n- Não afirmar que uma condição é exclusiva ou urgente se isso não for verdadeiro.\n- Aguardar resposta e respeitar a frequência de contato permitida.\n- Revisar destinatário e conteúdo antes do envio.\n\n### 7.3 Telefone\nNo telefone, a identificação e a confirmação de identidade são essenciais antes de abordar informações protegidas. Fale com ritmo claro, permita perguntas e confirme o entendimento. Se a pessoa não puder falar, combine um retorno adequado sem revelar o motivo a terceiros.\n\n### 7.4 E-mail\nUse apenas endereço e ferramenta autorizados. O assunto deve ser discreto e o corpo da mensagem deve conter somente o necessário. Verifique destinatários, anexos e cópias antes do envio. Não inclua dados sigilosos sem autorização e proteção adequadas.\n\n### 7.5 Atendimento presencial\nPreserve a privacidade no ambiente. Evite mencionar informações financeiras em voz alta ou diante de acompanhantes sem autorização. Explique as opções com calma e forneça registro ou orientação pelos meios institucionais.\n\n### 7.6 Registro da interação\nO registro deve ser feito no sistema oficial e conter o que for necessário para continuidade do atendimento, conforme política interna. Um aplicativo pessoal de organização não substitui sistemas corporativos e não deve armazenar dados de clientes ou operações sem autorização expressa.\n\n### Síntese do capítulo\nO canal muda a forma da conversa, mas não muda as obrigações de privacidade, clareza, respeito e segurança."], ["Capítulo 8 – Tratamento de Objeções", "### 8.1 O que é uma objeção\nUma objeção é uma dúvida, preocupação, resistência ou condição apresentada pelo cliente antes de avançar. Não deve ser tratada automaticamente como desculpa. O primeiro passo é entender o que a frase significa naquele contexto.\n\n### 8.2 “Não tenho dinheiro”\nReconheça a dificuldade e investigue, sem pressionar, se ela é temporária ou se as condições atuais não são viáveis. Consulte alternativas autorizadas. Não incentive o cliente a assumir compromisso que não possa cumprir.\n\nResposta possível: “Entendo. Para não sugerir algo que fique pesado, podemos verificar se existe alguma alternativa disponível que faça sentido para sua situação?”\n\n### 8.3 “Depois eu vejo”\nDescubra o que precisa ser avaliado: condição, prazo, dúvida ou necessidade de conversar com alguém. Combine um retorno específico somente se o cliente concordar e se o procedimento permitir.\n\nResposta possível: “Claro. Qual informação seria importante para você avaliar com tranquilidade? Podemos combinar um momento para retomar?”\n\n### 8.4 “Vou esperar uma proposta melhor”\nNão crie expectativa de desconto futuro nem diga que uma condição vai desaparecer sem confirmação. Explique o que está efetivamente disponível hoje e, se houver, como o cliente pode consultar novas condições pelos canais oficiais.\n\nResposta possível: “Posso explicar a condição disponível neste momento e os critérios informados pelo canal oficial. Assim você consegue comparar antes de decidir.”\n\n### 8.5 “Não reconheço a dívida”\nInterrompa a tentativa de negociação sobre o débito contestado e siga o fluxo institucional de esclarecimento ou contestação. Não discuta nem tente convencer sem apuração. Oriente sobre o canal oficial apropriado e registre a demanda conforme as regras internas.\n\nResposta possível: “Entendi. Antes de tratarmos de qualquer regularização, é importante esclarecer essa divergência. Vou orientar o procedimento adequado para análise.”\n\n### 8.6 Pedido de desconto\nAgradeça a solicitação e consulte se existe condição autorizada. Não prometa análise favorável, abatimento ou prazo sem base. Explique claramente o resultado da consulta.\n\n### 8.7 Cliente irritado\nReduza o ritmo, reconheça a insatisfação e volte aos fatos. Se a conversa não puder prosseguir de forma respeitosa ou segura, siga o procedimento de encerramento e encaminhamento.\n\n### Método para responder\n1. Ouvir a objeção sem interromper.\n2. Confirmar o que o cliente quis dizer.\n3. Identificar se é dúvida, impossibilidade, discordância ou contestação.\n4. Consultar a informação ou alternativa correta.\n5. Responder com clareza e sem promessas indevidas.\n6. Confirmar se a dúvida foi esclarecida.\n7. Registrar e combinar o próximo passo.\n\n### Síntese do capítulo\nA objeção não é uma batalha a vencer. É uma informação que ajuda a identificar o que impede o avanço e qual resposta profissional é adequada."], ["Capítulo 9 – Estudos de Caso", "### 9.1 Como estudar um caso\nOs casos a seguir são situações didáticas fictícias, sem relação com clientes reais. O objetivo é treinar raciocínio, comunicação e tomada de decisão. Em situações reais, prevalecem os dados oficiais, as regras internas e a análise da área responsável.\n\n### Caso 1 – Dificuldade temporária\nSituação: a pessoa informa que teve uma despesa inesperada e não consegue assumir a condição apresentada.\nAbordagem inadequada: repetir a cobrança e exigir uma promessa imediata.\nAbordagem profissional: reconhecer a dificuldade, perguntar se é temporária, consultar opções autorizadas e não induzir compromisso inviável.\nAprendizado: uma promessa sem capacidade de cumprimento não representa uma recuperação sustentável.\n\n### Caso 2 – Cliente que não compreendeu a proposta\nSituação: o cliente diz que a parcela parece caber, mas não entende o custo total.\nAbordagem inadequada: apressar a decisão com foco apenas no valor mensal.\nAbordagem profissional: explicar prazo, quantidade de parcelas, custo total e condições relevantes, confirmar entendimento e permitir avaliação.\nAprendizado: clareza é parte do fechamento.\n\n### Caso 3 – Contestação da dívida\nSituação: o cliente afirma não reconhecer a obrigação.\nAbordagem inadequada: insistir no pagamento ou tratar a contestação como desculpa.\nAbordagem profissional: suspender a tentativa de convencimento, orientar o procedimento institucional de contestação e encaminhar a análise.\nAprendizado: primeiro se esclarece a divergência; depois se avalia o próximo passo.\n\n### Caso 4 – Cliente que não responde\nSituação: após uma mensagem inicial, não há retorno.\nAbordagem inadequada: enviar mensagens sucessivas, usar tom ameaçador ou expor detalhes.\nAbordagem profissional: respeitar a frequência permitida, utilizar texto breve e discreto e encerrar ou programar novo contato conforme as regras.\nAprendizado: ausência de resposta não autoriza insistência ilimitada.\n\n### Caso 5 – Proposta aceita, mas sem confirmação\nSituação: o cliente manifesta intenção de aceitar, mas ainda não concluiu os procedimentos.\nAbordagem inadequada: registrar como acordo concluído antes da confirmação.\nAbordagem profissional: esclarecer o que falta, orientar pelos canais oficiais e registrar corretamente o estágio.\nAprendizado: intenção, simulação e acordo efetivado são situações diferentes.\n\n### Roteiro de análise\nPara cada caso, responda:\n- Qual era o objetivo legítimo do contato?\n- Que informação precisava ser confirmada?\n- Qual foi a objeção ou barreira?\n- A resposta respeitou a privacidade e as regras?\n- O próximo passo ficou claro?\n- O que poderia ser melhorado?\n\n### Síntese do capítulo\nEstudar casos ajuda a reconhecer erros antes que aconteçam. O foco é aprender com o processo, não apenas classificar o resultado como sucesso ou fracasso."], ["Capítulo 10 – Desenvolvimento do Negociador", "### 10.1 Evolução profissional contínua\nUm bom negociador desenvolve conhecimento dos produtos, domínio dos procedimentos, comunicação clara e capacidade de aprender com cada atendimento. O desempenho não depende apenas de persuasão; depende de preparação, precisão, organização e responsabilidade.\n\n### 10.2 Planejamento diário\nNo início do período, organize as tarefas conforme prioridades e prazos definidos pelos processos oficiais. Reserve tempo para consultar informações, realizar contatos, registrar resultados e cumprir retornos. Evite manter compromissos apenas na memória ou em anotações pessoais não autorizadas.\n\n### 10.3 Indicadores de qualidade\nIndicadores devem ser interpretados em conjunto e de acordo com as métricas oficiais da instituição. Exemplos de dimensões que podem ser acompanhadas pela gestão:\n- contatos realizados dentro dos procedimentos;\n- retornos cumpridos no prazo;\n- registros completos e corretos;\n- propostas explicadas sem divergências;\n- acordos efetivados, conforme definição oficial;\n- reincidência ou quebra de compromissos, quando esse dado for disponibilizado de forma autorizada;\n- qualidade e conformidade do atendimento.\n\nNão use um único número para avaliar toda a qualidade do trabalho. Uma taxa de acordos, por exemplo, não explica sozinha se houve diagnóstico adequado, transparência ou respeito às regras.\n\n### 10.4 Autoavaliação\nAo final do dia ou da semana, reflita:\n- Preparei-me antes dos contatos?\n- Fiz perguntas antes de apresentar alternativas?\n- Expliquei as condições com clareza?\n- Evitei promessas que não podia garantir?\n- Respeitei os limites de informação e de canal?\n- Cumpri os retornos combinados?\n- Registrei as interações no sistema oficial?\n- O que posso melhorar na próxima conversa?\n\n### 10.5 Organização e limites\nA organização pessoal pode apoiar a rotina, mas não substitui os sistemas oficiais. Use ferramentas pessoais somente para informações genéricas e quando isso for permitido pela instituição. Não registre identificadores, contratos, saldos, valores, dados sensíveis ou detalhes sigilosos em aplicativos não autorizados.\n\n### 10.6 Mentalidade profissional\nO negociador deve combinar firmeza com equilíbrio. Nem toda conversa terminará em acordo; ainda assim, pode terminar com uma informação esclarecida, uma contestação encaminhada ou um próximo passo bem definido. O compromisso profissional é conduzir corretamente cada etapa.\n\n### Síntese do capítulo\nDesenvolvimento profissional é uma prática contínua: estudar, preparar, executar, registrar, avaliar e ajustar. A qualidade da cobrança aparece tanto nos resultados quanto na forma ética de alcançá-los."], ["Anexo A – Scripts para WhatsApp", "O documento-base relaciona seis situações para scripts: abordagem inicial respeitosa; lembrete após ausência de resposta; cliente com dificuldade financeira; cliente solicitando desconto; confirmação do acordo; mensagem de acompanhamento. Como o arquivo original apresenta apenas os tópicos, os textos abaixo são propostas editoriais novas para estudo e devem ser ajustados aos padrões e canais autorizados.\n\n### Abordagem inicial respeitosa\nOlá, [NOME]. Tudo bem? Meu nome é [IDENTIFICAÇÃO AUTORIZADA] e estou entrando em contato para tratar de um assunto relacionado ao Banco do Brasil. Podemos conversar por este canal, conforme os procedimentos de segurança?\n\n### Lembrete após ausência de resposta\nOlá, [NOME]. Retomo o contato para saber se conseguiu verificar minha mensagem anterior. Se preferir, podemos combinar um horário adequado para conversar.\n\n### Cliente com dificuldade financeira\nCompreendo. Para evitar sugerir uma condição que não seja adequada, gostaria de entender se a dificuldade é temporária ou se prefere consultar as alternativas disponíveis em outro momento.\n\n### Cliente solicitando desconto\nEntendi sua solicitação. Vou verificar nos canais oficiais se existe alguma condição disponível para essa situação. Não quero antecipar uma possibilidade antes de confirmar as regras.\n\n### Confirmação do acordo\nConforme alinhado e após confirmação nos canais oficiais, seguem as condições registradas: [INSERIR SOMENTE INFORMAÇÕES AUTORIZADAS]. Por favor, confira os dados e me avise se houver alguma divergência.\n\n### Mensagem de acompanhamento\nOlá, [NOME]. Estou retomando o contato conforme combinamos para verificar se conseguiu avançar na análise. Posso ajudar com algum esclarecimento adicional?\n\n### Cuidados antes de enviar\nConfirme destinatário, identidade, canal autorizado e conteúdo. Não inclua informações protegidas em mensagem sem autorização. Não use urgência artificial, ameaça ou condição não confirmada."], ["Anexo B – Checklist do Negociador", "O checklist do documento-base orienta:\n1. Ler o histórico do cliente.\n2. Confirmar identidade antes de tratar informações do contrato.\n3. Realizar diagnóstico antes de propor alternativas.\n4. Explicar claramente as condições negociadas.\n5. Registrar a negociação nos sistemas internos.\n\n### Checklist ampliado para estudo\n- [ ] Consultei as informações necessárias em fonte oficial?\n- [ ] Estou utilizando canal autorizado?\n- [ ] Confirmei a identidade antes de tratar informações protegidas?\n- [ ] Expliquei o motivo do contato de forma discreta?\n- [ ] Ouvi o cliente e compreendi a dificuldade?\n- [ ] Consultei alternativas válidas para aquela operação?\n- [ ] Expliquei condições, custos, prazos e requisitos?\n- [ ] Confirmei o entendimento e a decisão do cliente?\n- [ ] Registrei o resultado no sistema institucional?\n- [ ] Combinei apenas um próximo passo que posso cumprir?\n\nO checklist ampliado é uma ferramenta de estudo, não substitui os controles ou formulários oficiais."]]}, {"id": "inadimplencia", "title": "Manual de Cobrança e Negociação de Inadimplentes", "chapters": [["Objetivo e princípios", "Objetivo: fornecer estratégias práticas de cobrança para recuperação de crédito, preservando o relacionamento e aumentando a taxa de acordos.\n\nPrincípios apresentados no documento:\n- Cobrança é condução.\n- Quem pergunta controla a negociação.\n- Empatia é ferramenta.\n- Urgência bem construída funciona melhor que pressão.\n- Sempre ofereça uma saída.\n\nA aplicação desses princípios deve ser transparente. Urgência só deve ser comunicada quando houver prazo ou consequência real, confirmada e autorizada. Empatia não é uma técnica para explorar vulnerabilidade; é uma forma de compreender a situação e responder com respeito."], ["Perfis de devedores", "O documento identifica cinco perfis: Desorganizado, Dificuldade Financeira Real, Negociador, Evitador e Conflitante. O material original lista os perfis, mas não detalha indicadores e roteiros completos para cada um. A Biblioteca apresenta a explicação ampliada desses perfis no Capítulo 6 do Manual Profissional de Cobrança Bancária."], ["Etapas da negociação", "O documento organiza a negociação em cinco etapas: abertura, diagnóstico, proposta, fechamento e confirmação.\n\nAbertura: identificar-se, apresentar a finalidade do contato com discrição e confirmar se o canal é adequado.\nDiagnóstico: ouvir, perguntar e entender o que impede o avanço.\nProposta: consultar as alternativas oficiais e explicar apenas condições disponíveis.\nFechamento: confirmar a decisão e os termos compreendidos, sem confundir intenção com acordo efetivado.\nConfirmação: orientar os próximos passos pelos canais autorizados e registrar a interação no sistema institucional."], ["Técnicas de persuasão", "O documento lista escassez, compromisso, ancoragem e reciprocidade. Essas técnicas devem ser compreendidas criticamente e nunca utilizadas para enganar ou pressionar.\n\nEscassez: só mencionar prazo ou disponibilidade limitada quando forem reais, verificáveis e autorizados.\nCompromisso: confirmar um próximo passo escolhido livremente pelo cliente; não transformar uma fala vaga em promessa.\nAncoragem: apresentar referências de comparação verdadeiras e completas, sem ocultar custos ou alternativas.\nReciprocidade: oferecer esclarecimento e atendimento de qualidade sem criar a impressão de que o cliente deve algo em troca.\n\nA persuasão ética ajuda a organizar a decisão; não substitui transparência nem liberdade de escolha."], ["Objeções comuns", "O documento cita quatro objeções: “não tenho dinheiro”, “depois eu vejo”, “vou esperar proposta melhor” e “não reconheço a dívida”.\n\nA resposta adequada depende do significado da objeção. “Não tenho dinheiro” pede diagnóstico respeitoso e consulta de alternativas. “Depois eu vejo” pede identificar qual informação falta e, se adequado, combinar retorno. “Vou esperar proposta melhor” pede explicar somente as condições disponíveis, sem prometer melhoria. “Não reconheço a dívida” exige seguir o procedimento institucional de contestação, sem insistir em pagamento antes do esclarecimento."], ["Erros comuns", "O documento aponta quatro erros: agressividade, falar mais do que ouvir, não oferecer opções e negociar sem critério.\n\nAgressividade prejudica o diálogo e pode gerar constrangimento. Falar sem ouvir impede o diagnóstico. Deixar de explicar alternativas disponíveis reduz a qualidade da decisão. Negociar sem critério pode gerar informação incorreta ou compromisso inviável.\n\nA prevenção começa com preparação, consulta às regras, perguntas abertas, explicação clara e registro correto."], ["Script – Abordagem inicial", "Olá, tudo bem? Estou entrando em contato para te ajudar a regularizar um pendente em aberto. Podemos resolver isso de forma simples agora."], ["Script – Visualizou e não respondeu", "Oi! Vi que você visualizou a mensagem. Posso te ajudar a resolver isso de forma rápida, sem complicação?"], ["Script – Sem dinheiro", "Entendo sua situação. Vamos ajustar isso de uma forma que caiba no seu momento. Hoje você consegue assumir ao menos uma parte?"], ["Script – Pedido de desconto", "Consigo verificar uma condição melhor, mas ela depende de fechamento agora. Quer que eu veja o melhor cenário?"], ["Script – Cliente enrolando", "Perfeito, mas preciso deixar isso alinhado agora para evitar outras medidas. Podemos definir como prefere resolver?"], ["Script – Cliente sumido", "Ainda consigo te ajudar a regularizar com uma condição facilitada. Podemos resolver isso hoje?"], ["Script – Fechamento", "Perfeito! Então fechamos assim: pagamento no dia __ no valor de __. Já vou enviar os dados."], ["Script – Confirmação", "Combinado! Fico no aguardo do pagamento na data acertada."], ["Script – Urgência", "Ainda consigo te ajudar de forma amigável, mas preciso do seu retorno hoje para evitar avanço da cobrança."], ["Script – Cobrança firme", "Precisamos tratar essa pendência com prioridade. Se não houver retorno, o caso pode seguir para outras medidas."]]}];
+let activeDoc=0,activeChapter=0,readerFont=15;
+function initLibrary(){
+ $('libraryNotes').value=localStorage.getItem('central_cobranca_library_notes_v1')||'';
+ renderLibraryNav();renderLibraryChapter();
+}
+function renderLibraryNav(){
+ $('libraryNav').innerHTML=libraryDocs.map((d,di)=>`<div><button class="${activeDoc===di?'active':''}" onclick="selectLibraryDoc(${di})">${escapeHtml(d.title)}</button>${activeDoc===di?d.chapters.map((c,ci)=>`<button style="margin:4px 0 0 10px;font-size:12px" class="${activeChapter===ci?'active':''}" onclick="selectLibraryChapter(${di},${ci})">${escapeHtml(c[0])}</button>`).join(''):''}</div>`).join('');
+}
+function selectLibraryDoc(i){activeDoc=i;activeChapter=0;renderLibraryNav();renderLibraryChapter()}
+function selectLibraryChapter(di,ci){activeDoc=di;activeChapter=ci;renderLibraryNav();renderLibraryChapter()}
+function renderRichText(raw){
+ const blocks=String(raw||'').split(/\n{2,}/);let out='';
+ blocks.forEach(block=>{
+  const b=block.trim();if(!b)return;
+  if(b.startsWith('### ')){out+='<h4>'+escapeHtml(b.slice(4))+'</h4>';return}
+  const lines=b.split('\n');
+  if(lines.every(x=>x.trim().startsWith('- ')||x.trim().startsWith('[ ]')||x.trim().startsWith('[x]'))){
+   out+='<ul>'+lines.map(x=>'<li>'+escapeHtml(x.trim().replace(/^-\s*|^\[[ x]\]\s*/,'')).replace(/^$/,'')+'</li>').join('')+'</ul>';return;
+  }
+  if(lines.every(x=>/^\d+\.\s/.test(x.trim()))){
+   out+='<ol>'+lines.map(x=>'<li>'+escapeHtml(x.trim().replace(/^\d+\.\s*/,''))+'</li>').join('')+'</ol>';return;
+  }
+  out+='<p>'+lines.map(x=>escapeHtml(x)).join('<br>')+'</p>';
+ });
+ return out;
+}
+function renderLibraryChapter(){
+ const d=libraryDocs[activeDoc],c=d.chapters[activeChapter];
+ $('libraryContent').style.fontSize=readerFont+'px';
+ $('libraryContent').innerHTML=`<div class="muted">${escapeHtml(d.title)}</div><h3>${escapeHtml(c[0])}</h3>${renderRichText(c[1])}`;
+}
+function changeFont(n){readerFont=Math.max(13,Math.min(22,readerFont+n));renderLibraryChapter()}
+function saveLibraryNotes(){localStorage.setItem('central_cobranca_library_notes_v1',$('libraryNotes').value)}
+function searchLibrary(){
+ const q=$('librarySearch').value.trim().toLocaleLowerCase('pt-BR'),out=$('librarySearchResults');
+ if(!q){out.innerHTML='';return}
+ const hits=[];
+ libraryDocs.forEach((d,di)=>d.chapters.forEach((c,ci)=>{if((d.title+' '+c[0]+' '+c[1]).toLocaleLowerCase('pt-BR').includes(q))hits.push({di,ci,title:d.title,chapter:c[0],text:c[1]})}));
+ out.innerHTML=hits.length?`<div class="section">Resultados: ${hits.length}</div>`+hits.map(h=>`<div class="search-result"><strong>${escapeHtml(h.title)} — ${escapeHtml(h.chapter)}</strong><p>${escapeHtml(h.text.replace(/### /g,'').slice(0,280))}${h.text.length>280?'…':''}</p><button onclick="selectLibraryChapter(${h.di},${h.ci})">Abrir capítulo</button></div>`).join(''):'<div class="empty">Nenhum resultado encontrado.</div>';
+}
+
+setup();
+showModule("dashboard");
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', function () {
+  navigator.serviceWorker.register('./service-worker.js').catch(function (err) { console.error('Falha ao registrar o service worker:',err); });
+ });
+}
+</script>
+</body></html>
